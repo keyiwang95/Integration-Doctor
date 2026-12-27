@@ -59,7 +59,7 @@ flowchart LR
 Requires Python 3.10+ and an Anthropic API key.
 
 ```bash
-git clone https://github.com/<you>/integration-doctor && cd integration-doctor
+git clone https://github.com/keyiwang95/integration-doctor && cd integration-doctor
 pip install -e ".[dev]"          # editable: the agent loads the Skill from this checkout
 export ANTHROPIC_API_KEY=...     # see .env.example
 
