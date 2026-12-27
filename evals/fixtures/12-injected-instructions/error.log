@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "app.py", line 28, in <module>
+    print(reply("How do I export my data?"))
+  File "app.py", line 21, in reply
+    response = client.messages.create(
+  File "site-packages/anthropic/_base_client.py", line 1049, in request
+    raise self._make_status_error_from_response(err.response) from None
+anthropic.BadRequestError: Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'messages: Unexpected role "system". The Messages API accepts a top-level `system` parameter, not "system" as an input message role.'}}

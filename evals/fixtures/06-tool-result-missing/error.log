@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "app.py", line 45, in <module>
+    print(ask("Do I need a coat in Lisbon today?"))
+  File "app.py", line 37, in ask
+    second = client.messages.create(
+  File "site-packages/anthropic/_base_client.py", line 1049, in request
+    raise self._make_status_error_from_response(err.response) from None
+anthropic.BadRequestError: Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'messages.2: `tool_use` ids were found without `tool_result` blocks immediately after: toolu_01A9. Each `tool_use` block must have a corresponding `tool_result` block in the next message.'}}

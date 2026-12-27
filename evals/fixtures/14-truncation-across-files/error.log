@@ -1,0 +1,15 @@
+$ python app.py transcripts/standup-short.txt
+dana: Send the Q4 deck to finance (due 2026-11-12)
+$ python app.py transcripts/quarterly-planning.txt
+Traceback (most recent call last):
+  File "app.py", line 17, in <module>
+    main(sys.argv[1])
+  File "app.py", line 12, in main
+    for item in parse_items(raw):
+  File "parser.py", line 9, in parse_items
+    items = json.loads(raw)
+  File "json/decoder.py", line 353, in raw_decode
+    obj, end = self.scan_once(s, idx)
+json.decoder.JSONDecodeError: Expecting ',' delimiter: line 14 column 6 (char 402)
+raw tail: ..."task": "Book the offsite venue", "owner": "dana", "due": "2026-11-20"
+note from customer: Claude sometimes forgets to close the JSON on longer meetings. Should we add "be sure to output valid JSON" to the prompt, or retry until it parses?

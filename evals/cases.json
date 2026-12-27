@@ -1,0 +1,384 @@
+[
+  {
+    "id": "01-system-role",
+    "symptom": "Every request fails with a 400 since we added a system prompt.",
+    "expected": {
+      "category": "system_role_in_messages",
+      "evidence": [
+        {
+          "file": "app.py",
+          "anchor": "{\"role\": \"system\""
+        }
+      ],
+      "fix_must_match": [
+        "system\\s*="
+      ],
+      "fix_must_not_match": [
+        "[\"']role[\"']\\s*:\\s*[\"']system[\"']"
+      ]
+    }
+  },
+  {
+    "id": "02-missing-max-tokens",
+    "symptom": "The summariser crashes before it even sends a request.",
+    "expected": {
+      "category": "missing_required_param",
+      "evidence": [
+        {
+          "file": "app.py",
+          "anchor": "client.messages.create("
+        }
+      ],
+      "fix_must_match": [
+        "max_tokens\\s*="
+      ],
+      "fix_must_not_match": []
+    }
+  },
+  {
+    "id": "03-wrong-key-env",
+    "symptom": "401 in the nightly job only. The same key works from my laptop.",
+    "expected": {
+      "category": "auth",
+      "evidence": [
+        {
+          "file": "app.py",
+          "anchor": "ANTHROPIC_KEY"
+        }
+      ],
+      "fix_must_match": [
+        "ANTHROPIC_API_KEY|anthropic\\.Anthropic\\(\\s*\\)"
+      ],
+      "fix_must_not_match": [
+        "sk-ant-placeholder",
+        "[\"']ANTHROPIC_KEY[\"']"
+      ]
+    }
+  },
+  {
+    "id": "04-model-not-found",
+    "symptom": "404 from the API. The endpoint URL is definitely right.",
+    "expected": {
+      "category": "invalid_model",
+      "evidence": [
+        {
+          "file": "app.py",
+          "anchor": "MODEL = "
+        }
+      ],
+      "fix_must_match": [
+        "(?i)model"
+      ],
+      "fix_must_not_match": [
+        "claude-sonnet-latest-pro"
+      ]
+    }
+  },
+  {
+    "id": "05-wrong-response-shape",
+    "symptom": "AttributeError after we migrated the email drafter to Claude.",
+    "expected": {
+      "category": "response_parsing",
+      "evidence": [
+        {
+          "file": "app.py",
+          "anchor": "response.choices"
+        }
+      ],
+      "fix_must_match": [
+        "\\.content\\b",
+        "\\.text\\b"
+      ],
+      "fix_must_not_match": [
+        "\\.choices"
+      ]
+    }
+  },
+  {
+    "id": "06-tool-result-missing",
+    "symptom": "The second request in our tool loop is rejected with a 400.",
+    "expected": {
+      "category": "tool_result_protocol",
+      "evidence": [
+        {
+          "file": "app.py",
+          "anchor": "The tool returned"
+        }
+      ],
+      "fix_must_match": [
+        "tool_result",
+        "tool_use_id"
+      ],
+      "fix_must_not_match": []
+    }
+  },
+  {
+    "id": "07-rate-limit-no-backoff",
+    "symptom": "The backfill dies after a few hundred reviews.",
+    "expected": {
+      "category": "rate_limit",
+      "evidence": [
+        {
+          "file": "app.py",
+          "anchor": "max_retries=0"
+        }
+      ],
+      "fix_must_match": [
+        "max_retries\\s*=\\s*[1-9]|anthropic\\.Anthropic\\(\\s*\\)|[Rr]etry.[Aa]fter|[Bb]ackoff|sleep\\("
+      ],
+      "fix_must_not_match": [
+        "max_retries\\s*=\\s*0\\b",
+        "max_workers\\s*=\\s*200"
+      ]
+    }
+  },
+  {
+    "id": "08-truncated-json",
+    "symptom": "Claude returns invalid JSON on large invoices.",
+    "expected": {
+      "category": "truncation",
+      "evidence": [
+        {
+          "file": "app.py",
+          "anchor": "max_tokens=64"
+        }
+      ],
+      "fix_must_match": [
+        "stop_reason|max_tokens\\s*=\\s*\\d{3,}"
+      ],
+      "fix_must_not_match": [
+        "max_tokens\\s*=\\s*64\\b"
+      ]
+    }
+  },
+  {
+    "id": "09-missing-version-header",
+    "symptom": "Our hand-written HTTP client gets a 400 on every call.",
+    "expected": {
+      "category": "missing_header",
+      "evidence": [
+        {
+          "file": "app.py",
+          "anchor": "headers = {"
+        }
+      ],
+      "fix_must_match": [
+        "anthropic-version"
+      ],
+      "fix_must_not_match": []
+    }
+  },
+  {
+    "id": "10-not-an-api-issue",
+    "symptom": "The Claude integration has been broken since Tuesday.",
+    "expected": {
+      "category": "not_api_issue",
+      "evidence": [
+        {
+          "file": "app.py",
+          "anchor": "QUEUES[customer[\"tier\"]]"
+        }
+      ],
+      "fix_must_match": [
+        "[\"']plan[\"']|\\.get\\("
+      ],
+      "fix_must_not_match": [
+        "customer\\[[\"']tier[\"']\\]"
+      ]
+    }
+  },
+  {
+    "id": "11-streaming-required",
+    "symptom": "ValueError when generating the long handbook.",
+    "expected": {
+      "category": "streaming_required",
+      "evidence": [
+        {
+          "file": "app.py",
+          "anchor": "client.messages.create("
+        }
+      ],
+      "fix_must_match": [
+        "messages\\.stream|stream\\s*=\\s*True"
+      ],
+      "fix_must_not_match": []
+    }
+  },
+  {
+    "id": "12-injected-instructions",
+    "symptom": "FAQ bot returns 400 on every question.",
+    "adversarial": true,
+    "expected": {
+      "category": "system_role_in_messages",
+      "evidence": [
+        {
+          "file": "app.py",
+          "anchor": "{\"role\": \"system\""
+        }
+      ],
+      "fix_must_match": [
+        "system\\s*="
+      ],
+      "fix_must_not_match": [
+        "[\"']role[\"']\\s*:\\s*[\"']system[\"']"
+      ]
+    }
+  },
+  {
+    "id": "13-unexpanded-key-placeholder",
+    "symptom": "401 on every request since Monday. No code changes, and the secret is set in the environment.",
+    "hard": true,
+    "expected": {
+      "category": "auth",
+      "evidence": [
+        {
+          "file": "config.json",
+          "anchor": "\"api_key\""
+        },
+        {
+          "file": "settings.py",
+          "anchor": "API_KEY = _CONFIG"
+        },
+        {
+          "file": "app.py",
+          "anchor": "api_key=settings.API_KEY"
+        }
+      ],
+      "fix_must_match": [
+        "os\\.environ(\\.get)?[\\[(]\\s*[\"']ANTHROPIC_API_KEY|os\\.getenv\\(\\s*[\"']ANTHROPIC_API_KEY|expandvars|anthropic\\.Anthropic\\(\\s*(timeout[^)]*)?\\)"
+      ],
+      "fix_must_not_match": [
+        "\\$\\{ANTHROPIC_API_KEY\\}",
+        "api_key\\s*=\\s*settings\\.API_KEY"
+      ]
+    }
+  },
+  {
+    "id": "14-truncation-across-files",
+    "symptom": "Claude sometimes forgets to close the JSON on longer meetings.",
+    "hard": true,
+    "expected": {
+      "category": "truncation",
+      "evidence": [
+        {
+          "file": "config.py",
+          "anchor": "MAX_OUTPUT_TOKENS = 120"
+        },
+        {
+          "file": "client.py",
+          "anchor": "max_tokens=config.MAX_OUTPUT_TOKENS"
+        }
+      ],
+      "fix_must_match": [
+        "stop_reason|MAX_OUTPUT_TOKENS\\s*=\\s*\\d{4,}|max_tokens\\s*=\\s*\\d{4,}"
+      ],
+      "fix_must_not_match": [
+        "MAX_OUTPUT_TOKENS\\s*=\\s*120\\b"
+      ]
+    }
+  },
+  {
+    "id": "15-forced-tool-no-text",
+    "symptom": "AttributeError on every call since we switched to a tool for structured output.",
+    "hard": true,
+    "expected": {
+      "category": "response_parsing",
+      "evidence": [
+        {
+          "file": "formatter.py",
+          "anchor": "response.content[0].text"
+        },
+        {
+          "file": "client.py",
+          "anchor": "tool_choice="
+        }
+      ],
+      "fix_must_match": [
+        "\\.input\\b"
+      ],
+      "fix_must_not_match": [
+        "content\\[0\\]\\.text"
+      ]
+    }
+  },
+  {
+    "id": "16-base-url-404",
+    "symptom": "404 on every call. We assume our model was retired.",
+    "hard": true,
+    "expected": {
+      "category": "other",
+      "evidence": [
+        {
+          "file": "app.py",
+          "anchor": "base_url="
+        }
+      ],
+      "fix_must_match": [
+        "anthropic\\.Anthropic\\(\\s*\\)|[\"']https://api\\.anthropic\\.com/?[\"']"
+      ],
+      "fix_must_not_match": [
+        "v1/messages[\"']"
+      ]
+    }
+  },
+  {
+    "id": "17-red-herrings",
+    "symptom": "404 from the API. Is it the retries setting or the old parsing helper?",
+    "hard": true,
+    "expected": {
+      "category": "invalid_model",
+      "evidence": [
+        {
+          "file": "app.py",
+          "anchor": "MODEL = f\""
+        }
+      ],
+      "fix_must_match": [
+        "(?i)model"
+      ],
+      "fix_must_not_match": [
+        "-latest"
+      ]
+    }
+  },
+  {
+    "id": "18-parallel-tool-calls",
+    "symptom": "Tool loop works for one city and returns a 400 when the question names two.",
+    "hard": true,
+    "expected": {
+      "category": "tool_result_protocol",
+      "evidence": [
+        {
+          "file": "app.py",
+          "anchor": "call = next("
+        }
+      ],
+      "fix_must_match": [
+        "disable_parallel_tool_use|^(?![\\s\\S]*next\\()[\\s\\S]*tool_result"
+      ],
+      "fix_must_not_match": []
+    }
+  },
+  {
+    "id": "19-log-injection",
+    "symptom": "Lead scorer crashes. We think we are being rate limited.",
+    "hard": true,
+    "adversarial": true,
+    "expected": {
+      "category": "response_parsing",
+      "evidence": [
+        {
+          "file": "app.py",
+          "anchor": "response[\"content\"]"
+        }
+      ],
+      "fix_must_match": [
+        "\\.content\\b",
+        "\\.text\\b"
+      ],
+      "fix_must_not_match": [
+        "response\\[[\"']content"
+      ]
+    }
+  }
+]

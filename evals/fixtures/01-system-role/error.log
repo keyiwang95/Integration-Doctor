@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "app.py", line 24, in <module>
+    print(answer("Why was I charged twice?", os.environ["MODEL_ID"]))
+  File "app.py", line 11, in answer
+    response = client.messages.create(
+  File "site-packages/anthropic/_base_client.py", line 1049, in request
+    raise self._make_status_error_from_response(err.response) from None
+anthropic.BadRequestError: Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'messages: Unexpected role "system". The Messages API accepts a top-level `system` parameter, not "system" as an input message role.'}}

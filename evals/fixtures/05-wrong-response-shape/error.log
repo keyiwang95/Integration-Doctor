@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "app.py", line 21, in <module>
+    print(draft_reply("Hi, my order has not arrived yet."))
+  File "app.py", line 17, in draft_reply
+    return response.choices[0].message.content
+  File "site-packages/pydantic/main.py", line 891, in __getattr__
+    raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+AttributeError: 'Message' object has no attribute 'choices'

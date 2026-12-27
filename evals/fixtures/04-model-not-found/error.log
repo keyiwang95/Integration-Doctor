@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "app.py", line 20, in <module>
+    print(translate("Waterproof hiking boots", "German"))
+  File "app.py", line 11, in translate
+    response = client.messages.create(
+  File "site-packages/anthropic/_base_client.py", line 1049, in request
+    raise self._make_status_error_from_response(err.response) from None
+anthropic.NotFoundError: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-sonnet-latest-pro'}}

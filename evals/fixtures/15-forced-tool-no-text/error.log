@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "app.py", line 8, in <module>
+    print(to_dashboard_row(summarise(ticket)))
+  File "formatter.py", line 7, in to_dashboard_row
+    summary = json.loads(response.content[0].text)
+  File "site-packages/pydantic/main.py", line 891, in __getattr__
+    raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+AttributeError: 'ToolUseBlock' object has no attribute 'text'
+note from customer: this worked last week when we asked for JSON in the prompt. We switched to a tool to make the output more reliable and now it crashes every time.

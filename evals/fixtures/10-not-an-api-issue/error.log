@@ -1,0 +1,8 @@
+urgency=high
+Traceback (most recent call last):
+  File "app.py", line 29, in <module>
+    print(route("Checkout is down for all users", {"id": 881, "plan": "enterprise"}))
+  File "app.py", line 24, in route
+    queue = QUEUES[customer["tier"]]
+KeyError: 'tier'
+note from customer: Claude integration is broken since Tuesday, routing crashes on every ticket.

@@ -1,0 +1,10 @@
+2026-11-03T02:00:04Z job=tag-tickets status=failed
+Traceback (most recent call last):
+  File "app.py", line 20, in <module>
+    print(tag("Cannot reset my password"))
+  File "app.py", line 11, in tag
+    response = client.messages.create(
+  File "site-packages/anthropic/_base_client.py", line 1049, in request
+    raise self._make_status_error_from_response(err.response) from None
+anthropic.AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}}
+note from customer: the key was rotated last week and works fine in curl from my laptop.

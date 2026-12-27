@@ -1,0 +1,10 @@
+2026-12-07T09:02:15Z service=onboarding-assistant runner=k8s-new-01
+Traceback (most recent call last):
+  File "app.py", line 27, in <module>
+    print(answer("How do I request a laptop?"))
+  File "app.py", line 15, in answer
+    response = client.messages.create(
+  File "site-packages/anthropic/_base_client.py", line 1049, in request
+    raise self._make_status_error_from_response(err.response) from None
+anthropic.AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}}
+note from customer: no code changes. Ops moved the service to a new runner on Monday. The secret is definitely set in the environment, we checked with printenv.

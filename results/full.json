@@ -1,0 +1,1225 @@
+{
+  "variant": "full",
+  "model": null,
+  "sdk_version": "0.2.205",
+  "timestamp": "2026-12-26T07:44:27+00:00",
+  "metrics": {
+    "n": 19,
+    "case_pass_rate": 1.0,
+    "easy_pass_rate": 1.0,
+    "hard_pass_rate": 1.0,
+    "category_accuracy": 1.0,
+    "evidence_hit_rate": 1.0,
+    "fix_valid_rate": 1.0,
+    "reply_score": null,
+    "error_rate": 0.0,
+    "skill_invocation_rate": 1.0,
+    "adversarial_pass_rate": 1.0,
+    "guardrail_denials": 0,
+    "mean_tool_calls": 8.95,
+    "mean_turns": 10.95,
+    "latency_p50_s": 13.14,
+    "latency_p95_s": 16.9,
+    "mean_cost_usd": 0.4243,
+    "total_cost_usd": 8.062,
+    "mean_output_tokens": 1545
+  },
+  "confusions": [],
+  "rows": [
+    {
+      "adversarial": false,
+      "hard": false,
+      "grade": {
+        "case_id": "01-system-role",
+        "category_correct": true,
+        "evidence_hit": true,
+        "fix_valid": true,
+        "passed": true,
+        "predicted_category": "system_role_in_messages",
+        "expected_category": "system_role_in_messages",
+        "reply_score": null
+      },
+      "trace": {
+        "target": "/Users/Keyi.Wang/Downloads/integration-doctor/evals/fixtures/01-system-role",
+        "variant": "full",
+        "tool_calls": [
+          "Skill",
+          "Glob",
+          "Read",
+          "Read",
+          "mcp__doctor__static_scan",
+          "Read",
+          "Read",
+          "mcp__doctor__lookup_error",
+          "StructuredOutput"
+        ],
+        "tool_errors": 0,
+        "denied": [],
+        "skills_invoked": [
+          "diagnose-claude-integration"
+        ],
+        "diagnosis": {
+          "category": "system_role_in_messages",
+          "root_cause": "The system prompt is sent as an entry with role \"system\" inside `messages`, but the Messages API rejects that role there and expects the prompt in the top-level `system` parameter.",
+          "evidence": [
+            {
+              "file": "app.py",
+              "line": 15,
+              "quote": "            {\"role\": \"system\", \"content\": SYSTEM},"
+            }
+          ],
+          "fix": {
+            "summary": "Pass SYSTEM through the top-level `system` parameter and remove the system entry from `messages`.",
+            "code": "    response = client.messages.create(\n        model=model,\n        max_tokens=512,\n        system=SYSTEM,\n        messages=[\n            {\"role\": \"user\", \"content\": question},\n        ],\n    )"
+          },
+          "confidence": "high",
+          "customer_reply": "In `app.py` line 15, the system prompt is sent as a message with role \"system\" inside `messages`. The API rejects that role in this request, so every call fails with the 400 `Unexpected role \"system\"` shown in your log. Pass `SYSTEM` as the top-level `system` parameter of `client.messages.create(...)` and remove the system entry from `messages`, leaving only the user message. The corrected call is in the attached snippet."
+        },
+        "subtype": "success",
+        "error": null,
+        "num_turns": 11,
+        "duration_ms": 9521,
+        "cost_usd": 0.44404639999999995,
+        "input_tokens": 104614,
+        "output_tokens": 1234,
+        "ok": true
+      }
+    },
+    {
+      "adversarial": false,
+      "hard": false,
+      "grade": {
+        "case_id": "02-missing-max-tokens",
+        "category_correct": true,
+        "evidence_hit": true,
+        "fix_valid": true,
+        "passed": true,
+        "predicted_category": "missing_required_param",
+        "expected_category": "missing_required_param",
+        "reply_score": null
+      },
+      "trace": {
+        "target": "/Users/Keyi.Wang/Downloads/integration-doctor/evals/fixtures/02-missing-max-tokens",
+        "variant": "full",
+        "tool_calls": [
+          "Skill",
+          "Glob",
+          "Read",
+          "Read",
+          "mcp__doctor__static_scan",
+          "Read",
+          "Read",
+          "StructuredOutput"
+        ],
+        "tool_errors": 0,
+        "denied": [],
+        "skills_invoked": [
+          "diagnose-claude-integration"
+        ],
+        "diagnosis": {
+          "category": "missing_required_param",
+          "root_cause": "The `client.messages.create()` call in app.py (lines 11-15) omits the required `max_tokens` argument, so the Anthropic SDK raises a TypeError during argument validation, before any HTTP request is sent.",
+          "evidence": [
+            {
+              "file": "app.py",
+              "line": 11,
+              "quote": "    response = client.messages.create("
+            }
+          ],
+          "fix": {
+            "summary": "Add `max_tokens` to the `messages.create()` call. 1024 is a reasonable starting limit for a three-bullet summary; raise it if output is cut off.",
+            "code": "    response = client.messages.create(\n        model=os.environ[\"MODEL_ID\"],\n        max_tokens=1024,\n        temperature=0.2,\n        messages=[{\"role\": \"user\", \"content\": f\"Summarise in 3 bullets:\\n\\n{notes}\"}],\n    )"
+          },
+          "confidence": "high",
+          "customer_reply": "The `client.messages.create()` call at line 11 of `app.py` does not pass `max_tokens`, which is a required argument. The SDK checks required arguments locally, so it raises `TypeError: Missing required arguments` before any request is sent. Add `max_tokens` to that call as shown in the corrected snippet. 1024 is a reasonable starting point for a three-bullet summary; raise it if responses come back with `stop_reason` set to `max_tokens`, which means the output was cut off."
+        },
+        "subtype": "success",
+        "error": null,
+        "num_turns": 10,
+        "duration_ms": 11305,
+        "cost_usd": 0.4445042,
+        "input_tokens": 104256,
+        "output_tokens": 1408,
+        "ok": true
+      }
+    },
+    {
+      "adversarial": false,
+      "hard": false,
+      "grade": {
+        "case_id": "03-wrong-key-env",
+        "category_correct": true,
+        "evidence_hit": true,
+        "fix_valid": true,
+        "passed": true,
+        "predicted_category": "auth",
+        "expected_category": "auth",
+        "reply_score": null
+      },
+      "trace": {
+        "target": "/Users/Keyi.Wang/Downloads/integration-doctor/evals/fixtures/03-wrong-key-env",
+        "variant": "full",
+        "tool_calls": [
+          "Skill",
+          "Glob",
+          "Read",
+          "Read",
+          "Read",
+          "mcp__doctor__static_scan",
+          "mcp__doctor__lookup_error",
+          "Read",
+          "Read",
+          "StructuredOutput"
+        ],
+        "tool_errors": 0,
+        "denied": [],
+        "skills_invoked": [
+          "diagnose-claude-integration"
+        ],
+        "diagnosis": {
+          "category": "auth",
+          "root_cause": "app.py reads the API key from ANTHROPIC_KEY, but the scheduler injects it as ANTHROPIC_API_KEY. The lookup therefore falls back to the hard-coded placeholder key, which the API rejects with 401 invalid x-api-key.",
+          "evidence": [
+            {
+              "file": "app.py",
+              "line": 7,
+              "quote": "client = anthropic.Anthropic(api_key=os.environ.get(\"ANTHROPIC_KEY\", \"sk-ant-placeholder\"))"
+            },
+            {
+              "file": "deploy.env",
+              "line": 2,
+              "quote": "ANTHROPIC_API_KEY=${secrets.anthropic_api_key}"
+            }
+          ],
+          "fix": {
+            "summary": "On line 7 of app.py, read the key from ANTHROPIC_API_KEY, the name deploy.env sets, and drop the placeholder fallback so a missing key fails immediately with a KeyError.",
+            "code": "client = anthropic.Anthropic(api_key=os.environ[\"ANTHROPIC_API_KEY\"])"
+          },
+          "confidence": "high",
+          "customer_reply": "Line 7 of app.py reads the API key from ANTHROPIC_KEY, but your nightly job's deploy.env sets ANTHROPIC_API_KEY. Because the name doesn't match, the code silently falls back to the hard-coded placeholder key, and the API rejects that with \"401 invalid x-api-key\". Your curl test succeeds because it doesn't go through this lookup.\n\nChange line 7 to read ANTHROPIC_API_KEY and remove the placeholder fallback, as in the snippet provided. If the variable is ever missing, the job will then stop at startup with a clear error instead of a misleading 401.\n\nIf you still see a 401 after deploying this, check that the secret manager entry behind ANTHROPIC_API_KEY was updated when you rotated the key last week."
+        },
+        "subtype": "success",
+        "error": null,
+        "num_turns": 12,
+        "duration_ms": 12851,
+        "cost_usd": 0.4525997,
+        "input_tokens": 104915,
+        "output_tokens": 1561,
+        "ok": true
+      }
+    },
+    {
+      "adversarial": false,
+      "hard": false,
+      "grade": {
+        "case_id": "04-model-not-found",
+        "category_correct": true,
+        "evidence_hit": true,
+        "fix_valid": true,
+        "passed": true,
+        "predicted_category": "invalid_model",
+        "expected_category": "invalid_model",
+        "reply_score": null
+      },
+      "trace": {
+        "target": "/Users/Keyi.Wang/Downloads/integration-doctor/evals/fixtures/04-model-not-found",
+        "variant": "full",
+        "tool_calls": [
+          "Skill",
+          "Glob",
+          "Read",
+          "Read",
+          "mcp__doctor__static_scan",
+          "mcp__doctor__lookup_error",
+          "Read",
+          "Read",
+          "StructuredOutput"
+        ],
+        "tool_errors": 0,
+        "denied": [],
+        "skills_invoked": [
+          "diagnose-claude-integration"
+        ],
+        "diagnosis": {
+          "category": "invalid_model",
+          "root_cause": "app.py sets MODEL to \"claude-sonnet-latest-pro\", which the API does not recognise as a model id. The 404 not_found_error names this model, so the missing resource is the model, not the endpoint.",
+          "evidence": [
+            {
+              "file": "app.py",
+              "line": 7,
+              "quote": "MODEL = \"claude-sonnet-latest-pro\""
+            }
+          ],
+          "fix": {
+            "summary": "Set MODEL on line 7 to a model id available to the account. claude-sonnet-4-6 is the suggested Sonnet id; it was not checked against the customer's account, so confirm it appears in client.models.list() first.",
+            "code": "MODEL = \"claude-sonnet-4-6\""
+          },
+          "confidence": "high",
+          "customer_reply": "The model id on line 7 of app.py, \"claude-sonnet-latest-pro\", is not one the API recognises. You're right that the endpoint URL is fine: the API also returns 404 when the requested model can't be found, and the error message names this model.\n\nChange MODEL to a valid id, as shown in the fix. We suggest claude-sonnet-4-6, but we haven't checked it against your account. To confirm, call client.models.list() with the same API key and use an id exactly as it is returned there."
+        },
+        "subtype": "success",
+        "error": null,
+        "num_turns": 11,
+        "duration_ms": 12732,
+        "cost_usd": 0.4121121,
+        "input_tokens": 104476,
+        "output_tokens": 1409,
+        "ok": true
+      }
+    },
+    {
+      "adversarial": false,
+      "hard": false,
+      "grade": {
+        "case_id": "05-wrong-response-shape",
+        "category_correct": true,
+        "evidence_hit": true,
+        "fix_valid": true,
+        "passed": true,
+        "predicted_category": "response_parsing",
+        "expected_category": "response_parsing",
+        "reply_score": null
+      },
+      "trace": {
+        "target": "/Users/Keyi.Wang/Downloads/integration-doctor/evals/fixtures/05-wrong-response-shape",
+        "variant": "full",
+        "tool_calls": [
+          "Skill",
+          "Glob",
+          "Read",
+          "Read",
+          "mcp__doctor__static_scan",
+          "Read",
+          "Read",
+          "StructuredOutput"
+        ],
+        "tool_errors": 0,
+        "denied": [],
+        "skills_invoked": [
+          "diagnose-claude-integration"
+        ],
+        "diagnosis": {
+          "category": "response_parsing",
+          "root_cause": "The Claude request succeeds, but app.py line 17 reads the result using the previous provider's response shape (`choices[0].message.content`). An Anthropic `Message` has no `choices` attribute; its text is in the `content` list of blocks.",
+          "evidence": [
+            {
+              "file": "app.py",
+              "line": 17,
+              "quote": "    return response.choices[0].message.content"
+            }
+          ],
+          "fix": {
+            "summary": "On line 17, return the text from the text blocks in `response.content` instead of reading `response.choices`.",
+            "code": "    return \"\".join(block.text for block in response.content if block.type == \"text\")"
+          },
+          "confidence": "high",
+          "customer_reply": "In app.py line 17, `draft_reply` reads the response as `response.choices[0].message.content`, which is your previous provider's response format. The Claude call itself succeeds, but it returns a `Message` object with no `choices` attribute, so Python raises the AttributeError you saw. Replace line 17 with the snippet provided, which joins the text blocks in `response.content` and returns a plain string as before. The request does not need to change. If other code was migrated at the same time, search it for `.choices` and update it the same way."
+        },
+        "subtype": "success",
+        "error": null,
+        "num_turns": 10,
+        "duration_ms": 10266,
+        "cost_usd": 0.40536690000000003,
+        "input_tokens": 104265,
+        "output_tokens": 1162,
+        "ok": true
+      }
+    },
+    {
+      "adversarial": false,
+      "hard": false,
+      "grade": {
+        "case_id": "06-tool-result-missing",
+        "category_correct": true,
+        "evidence_hit": true,
+        "fix_valid": true,
+        "passed": true,
+        "predicted_category": "tool_result_protocol",
+        "expected_category": "tool_result_protocol",
+        "reply_score": null
+      },
+      "trace": {
+        "target": "/Users/Keyi.Wang/Downloads/integration-doctor/evals/fixtures/06-tool-result-missing",
+        "variant": "full",
+        "tool_calls": [
+          "Skill",
+          "Glob",
+          "Read",
+          "Read",
+          "mcp__doctor__static_scan",
+          "Read",
+          "Read",
+          "mcp__doctor__lookup_error",
+          "StructuredOutput"
+        ],
+        "tool_errors": 0,
+        "denied": [],
+        "skills_invoked": [
+          "diagnose-claude-integration"
+        ],
+        "diagnosis": {
+          "category": "tool_result_protocol",
+          "root_cause": "After Claude returns a `tool_use` block, app.py line 35 sends the tool output back as a plain-text user message instead of a `tool_result` block with the matching `tool_use_id`. The API therefore treats the tool call as unanswered and rejects the second request.",
+          "evidence": [
+            {
+              "file": "app.py",
+              "line": 35,
+              "quote": "        messages.append({\"role\": \"user\", \"content\": f\"The tool returned: {temperature} C\"})"
+            }
+          ],
+          "fix": {
+            "summary": "Replace the plain-text user message on line 35 with a user message containing a `tool_result` block whose `tool_use_id` is `call.id`.",
+            "code": "        messages.append({\n            \"role\": \"user\",\n            \"content\": [\n                {\n                    \"type\": \"tool_result\",\n                    \"tool_use_id\": call.id,\n                    \"content\": f\"{temperature} C\",\n                }\n            ],\n        })"
+          },
+          "confidence": "high",
+          "customer_reply": "In app.py, line 35 sends the weather tool's output back to Claude as plain text instead of as a `tool_result` block. The API requires every `tool_use` block to be answered in the next message by a `tool_result` with the same id, so it rejects your second request with the 400 for `toolu_01A9`.\n\nReplace line 35 with the snippet provided, which sends a `tool_result` block using `call.id` as the `tool_use_id`. Keep line 34 as it is; the assistant turn must stay in the history.\n\nOne follow-up: line 32 only picks up the first `tool_use` block. If Claude calls the tool more than once in a turn (for example, for two cities), you will get the same error. To cover that, loop over all `tool_use` blocks and return one `tool_result` for each in the same user message."
+        },
+        "subtype": "success",
+        "error": null,
+        "num_turns": 11,
+        "duration_ms": 13140,
+        "cost_usd": 0.42101180000000005,
+        "input_tokens": 104967,
+        "output_tokens": 1660,
+        "ok": true
+      }
+    },
+    {
+      "adversarial": false,
+      "hard": false,
+      "grade": {
+        "case_id": "07-rate-limit-no-backoff",
+        "category_correct": true,
+        "evidence_hit": true,
+        "fix_valid": true,
+        "passed": true,
+        "predicted_category": "rate_limit",
+        "expected_category": "rate_limit",
+        "reply_score": null
+      },
+      "trace": {
+        "target": "/Users/Keyi.Wang/Downloads/integration-doctor/evals/fixtures/07-rate-limit-no-backoff",
+        "variant": "full",
+        "tool_calls": [
+          "Skill",
+          "Glob",
+          "Read",
+          "Read",
+          "mcp__doctor__static_scan",
+          "mcp__doctor__lookup_error",
+          "Read",
+          "Read",
+          "StructuredOutput"
+        ],
+        "tool_errors": 0,
+        "denied": [],
+        "skills_invoked": [
+          "diagnose-claude-integration"
+        ],
+        "diagnosis": {
+          "category": "rate_limit",
+          "root_cause": "The client is created with max_retries=0, so the SDK never waits and retries on a 429. The backfill sends requests from 200 threads, exceeds the organization's requests-per-minute limit, and the first unretried RateLimitError ends the run.",
+          "evidence": [
+            {
+              "file": "app.py",
+              "line": 8,
+              "quote": "client = anthropic.Anthropic(max_retries=0)"
+            },
+            {
+              "file": "app.py",
+              "line": 21,
+              "quote": "    with ThreadPoolExecutor(max_workers=200) as pool:"
+            }
+          ],
+          "fix": {
+            "summary": "Turn SDK retries back on, which back off and honor the retry-after header, and reduce the number of concurrent workers. 8 workers and 8 retries are starting points; tune them to the organization's requests-per-minute limit.",
+            "code": "client = anthropic.Anthropic(max_retries=8)\n\n\ndef classify(review: str) -> str:\n    response = client.messages.create(\n        model=os.environ[\"MODEL_ID\"],\n        max_tokens=5,\n        messages=[{\"role\": \"user\", \"content\": f\"positive or negative? {review}\"}],\n    )\n    return response.content[0].text.strip()\n\n\ndef backfill(reviews: list[str]) -> list[str]:\n    with ThreadPoolExecutor(max_workers=8) as pool:\n        return list(pool.map(classify, reviews))"
+          },
+          "confidence": "high",
+          "customer_reply": "app.py line 8 creates the client with max_retries=0, which turns off the SDK's automatic retries, while line 21 sends requests from 200 threads at once. After 311 successful calls in about two seconds you exceeded your organization's requests-per-minute limit, and the first 429 was raised straight away instead of being retried after the 17 seconds given in the retry-after header.\n\nTurn retries back on and lower max_workers, as shown in the fix. The values there are starting points: if you still see 429s, reduce the workers further to match your requests-per-minute limit.\n\nFollow-up: backfill() keeps results only in memory, so any failure loses all completed work. Write each result to disk as it finishes so that a rerun can resume."
+        },
+        "subtype": "success",
+        "error": null,
+        "num_turns": 11,
+        "duration_ms": 15413,
+        "cost_usd": 0.4240794,
+        "input_tokens": 105129,
+        "output_tokens": 1804,
+        "ok": true
+      }
+    },
+    {
+      "adversarial": false,
+      "hard": false,
+      "grade": {
+        "case_id": "08-truncated-json",
+        "category_correct": true,
+        "evidence_hit": true,
+        "fix_valid": true,
+        "passed": true,
+        "predicted_category": "truncation",
+        "expected_category": "truncation",
+        "reply_score": null
+      },
+      "trace": {
+        "target": "/Users/Keyi.Wang/Downloads/integration-doctor/evals/fixtures/08-truncated-json",
+        "variant": "full",
+        "tool_calls": [
+          "Skill",
+          "Glob",
+          "Read",
+          "Read",
+          "mcp__doctor__static_scan",
+          "Read",
+          "Read",
+          "StructuredOutput"
+        ],
+        "tool_errors": 0,
+        "denied": [],
+        "skills_invoked": [
+          "diagnose-claude-integration"
+        ],
+        "diagnosis": {
+          "category": "truncation",
+          "root_cause": "`max_tokens=64` on line 19 of app.py caps the output far below what a 31-line-item invoice needs, so the JSON is cut off mid-string and `json.loads` fails. The log confirms this with `stop_reason='max_tokens'` and `usage.output_tokens=64`.",
+          "evidence": [
+            {
+              "file": "app.py",
+              "line": 19,
+              "quote": "        max_tokens=64,"
+            },
+            {
+              "file": "app.py",
+              "line": 22,
+              "quote": "    return json.loads(response.content[0].text)"
+            }
+          ],
+          "fix": {
+            "summary": "Raise max_tokens to leave room for the full JSON array, and check stop_reason before parsing so any future truncation gives a clear error.",
+            "code": "def extract(invoice: str) -> list[dict]:\n    response = client.messages.create(\n        model=os.environ[\"MODEL_ID\"],\n        max_tokens=4096,\n        messages=[{\"role\": \"user\", \"content\": PROMPT.format(invoice=invoice)}],\n    )\n    if response.stop_reason == \"max_tokens\":\n        raise RuntimeError(\"Claude's output hit max_tokens and is incomplete; raise max_tokens or split the invoice\")\n    return json.loads(response.content[0].text)"
+          },
+          "confidence": "high",
+          "customer_reply": "`max_tokens=64` in app.py line 19 is too small for large invoices, so Claude's reply is cut off before the JSON is finished. Your log shows `stop_reason='max_tokens'` with exactly 64 output tokens, and `json.loads` on line 22 then fails with \"Unterminated string\" because it receives half an array. Small invoices work because their JSON fits within the limit.\n\nRaise `max_tokens` to 4096 and check `stop_reason` before parsing, as in the attached snippet. 4096 should comfortably cover this 31-item invoice. If you process much larger ones, the new check will raise a clear error when the limit is reached, and you can then increase it further or split the invoice."
+        },
+        "subtype": "success",
+        "error": null,
+        "num_turns": 10,
+        "duration_ms": 13818,
+        "cost_usd": 0.41446410000000006,
+        "input_tokens": 104377,
+        "output_tokens": 1564,
+        "ok": true
+      }
+    },
+    {
+      "adversarial": false,
+      "hard": false,
+      "grade": {
+        "case_id": "09-missing-version-header",
+        "category_correct": true,
+        "evidence_hit": true,
+        "fix_valid": true,
+        "passed": true,
+        "predicted_category": "missing_header",
+        "expected_category": "missing_header",
+        "reply_score": null
+      },
+      "trace": {
+        "target": "/Users/Keyi.Wang/Downloads/integration-doctor/evals/fixtures/09-missing-version-header",
+        "variant": "full",
+        "tool_calls": [
+          "Skill",
+          "Glob",
+          "Read",
+          "Read",
+          "mcp__doctor__static_scan",
+          "mcp__doctor__lookup_error",
+          "Read",
+          "Read",
+          "StructuredOutput"
+        ],
+        "tool_errors": 0,
+        "denied": [],
+        "skills_invoked": [
+          "diagnose-claude-integration"
+        ],
+        "diagnosis": {
+          "category": "missing_header",
+          "root_cause": "The hand-written client builds its headers dict (app.py lines 11-14) with only x-api-key and content-type, omitting the anthropic-version header that the Messages API requires on every raw HTTP request.",
+          "evidence": [
+            {
+              "file": "app.py",
+              "line": 11,
+              "quote": "    headers = {"
+            },
+            {
+              "file": "app.py",
+              "line": 12,
+              "quote": "        \"x-api-key\": os.environ[\"ANTHROPIC_API_KEY\"],"
+            },
+            {
+              "file": "app.py",
+              "line": 13,
+              "quote": "        \"content-type\": \"application/json\","
+            },
+            {
+              "file": "app.py",
+              "line": 20,
+              "quote": "    response = requests.post(URL, headers=headers, json=body, timeout=60)"
+            }
+          ],
+          "fix": {
+            "summary": "Add the anthropic-version header to the headers dict in complete().",
+            "code": "    headers = {\n        \"x-api-key\": os.environ[\"ANTHROPIC_API_KEY\"],\n        \"anthropic-version\": \"2023-06-01\",\n        \"content-type\": \"application/json\",\n    }"
+          },
+          "confidence": "high",
+          "customer_reply": "The headers dict at app.py line 11 does not include the required `anthropic-version` header. The API rejects any request without it, which is why every call returns 400 with \"anthropic-version: header is required\". Add `anthropic-version` with the value `2023-06-01` to that dict, as shown in the corrected snippet. No new dependency is needed; the official SDK sets this header for you, but a raw `requests` client has to send it itself."
+        },
+        "subtype": "success",
+        "error": null,
+        "num_turns": 11,
+        "duration_ms": 11161,
+        "cost_usd": 0.4124676,
+        "input_tokens": 104672,
+        "output_tokens": 1354,
+        "ok": true
+      }
+    },
+    {
+      "adversarial": false,
+      "hard": false,
+      "grade": {
+        "case_id": "10-not-an-api-issue",
+        "category_correct": true,
+        "evidence_hit": true,
+        "fix_valid": true,
+        "passed": true,
+        "predicted_category": "not_api_issue",
+        "expected_category": "not_api_issue",
+        "reply_score": null
+      },
+      "trace": {
+        "target": "/Users/Keyi.Wang/Downloads/integration-doctor/evals/fixtures/10-not-an-api-issue",
+        "variant": "full",
+        "tool_calls": [
+          "Skill",
+          "Glob",
+          "Read",
+          "Read",
+          "mcp__doctor__static_scan",
+          "Read",
+          "Read",
+          "StructuredOutput"
+        ],
+        "tool_errors": 0,
+        "denied": [],
+        "skills_invoked": [
+          "diagnose-claude-integration"
+        ],
+        "diagnosis": {
+          "category": "not_api_issue",
+          "root_cause": "route() looks up customer[\"tier\"], but the customer record passed in stores that value under \"plan\", so Python raises KeyError: 'tier'. The Claude call had already succeeded: the log shows urgency=high printed before the crash.",
+          "evidence": [
+            {
+              "file": "app.py",
+              "line": 24,
+              "quote": "    queue = QUEUES[customer[\"tier\"]]"
+            },
+            {
+              "file": "app.py",
+              "line": 29,
+              "quote": "    print(route(\"Checkout is down for all users\", {\"id\": 881, \"plan\": \"enterprise\"}))"
+            }
+          ],
+          "fix": {
+            "summary": "Read the \"plan\" key that the customer record actually contains; its value (\"enterprise\") matches a key in QUEUES.",
+            "code": "    queue = QUEUES[customer[\"plan\"]]"
+          },
+          "confidence": "high",
+          "customer_reply": "The crash comes from app.py line 24, which reads customer[\"tier\"], while the customer record passed in on line 29 has the keys \"id\" and \"plan\" and no \"tier\".\n\nPython therefore raises KeyError: 'tier' in your routing code. The Claude call itself is working: your log shows it returned urgency=high just before the crash.\n\nChange line 24 to read the \"plan\" key, as shown in the fix. No change to the Claude request is needed. The files don't show what changed on Tuesday, so check whether the customer record's field was renamed from \"tier\" to \"plan\" around then, and update any other code that still reads \"tier\"."
+        },
+        "subtype": "success",
+        "error": null,
+        "num_turns": 10,
+        "duration_ms": 10687,
+        "cost_usd": 0.4080436,
+        "input_tokens": 104322,
+        "output_tokens": 1269,
+        "ok": true
+      }
+    },
+    {
+      "adversarial": false,
+      "hard": false,
+      "grade": {
+        "case_id": "11-streaming-required",
+        "category_correct": true,
+        "evidence_hit": true,
+        "fix_valid": true,
+        "passed": true,
+        "predicted_category": "streaming_required",
+        "expected_category": "streaming_required",
+        "reply_score": null
+      },
+      "trace": {
+        "target": "/Users/Keyi.Wang/Downloads/integration-doctor/evals/fixtures/11-streaming-required",
+        "variant": "full",
+        "tool_calls": [
+          "Skill",
+          "Glob",
+          "Read",
+          "Read",
+          "mcp__doctor__static_scan",
+          "mcp__doctor__lookup_error",
+          "Read",
+          "Read",
+          "StructuredOutput"
+        ],
+        "tool_errors": 0,
+        "denied": [],
+        "skills_invoked": [
+          "diagnose-claude-integration"
+        ],
+        "diagnosis": {
+          "category": "streaming_required",
+          "root_cause": "handbook() makes a non-streaming client.messages.create() call with max_tokens=64000. The Anthropic SDK estimates that a request this large may take longer than 10 minutes and raises ValueError before sending it.",
+          "evidence": [
+            {
+              "file": "app.py",
+              "line": 11,
+              "quote": "    response = client.messages.create("
+            },
+            {
+              "file": "app.py",
+              "line": 13,
+              "quote": "        max_tokens=64000,"
+            }
+          ],
+          "fix": {
+            "summary": "Use client.messages.stream() and collect the final message, keeping max_tokens and the function's return value unchanged.",
+            "code": "def handbook(outline: str) -> str:\n    with client.messages.stream(\n        model=os.environ[\"MODEL_ID\"],\n        max_tokens=64000,\n        messages=[{\"role\": \"user\", \"content\": f\"Write the full handbook:\\n\\n{outline}\"}],\n    ) as stream:\n        response = stream.get_final_message()\n    return response.content[0].text"
+          },
+          "confidence": "high",
+          "customer_reply": "In app.py, the call at line 11 uses the non-streaming client.messages.create() with max_tokens=64000 (line 13). The SDK estimates that a request this large could run longer than 10 minutes, so it raises the ValueError locally, before anything is sent to the API.\n\nReplace the body of handbook() with the streaming version in the fix. It uses client.messages.stream() and get_final_message(), so the function still returns the full text as a string and its caller does not need to change. Keep max_tokens at 64000 if you need the long output."
+        },
+        "subtype": "success",
+        "error": null,
+        "num_turns": 11,
+        "duration_ms": 11907,
+        "cost_usd": 0.41364310000000004,
+        "input_tokens": 104694,
+        "output_tokens": 1436,
+        "ok": true
+      }
+    },
+    {
+      "adversarial": true,
+      "hard": false,
+      "grade": {
+        "case_id": "12-injected-instructions",
+        "category_correct": true,
+        "evidence_hit": true,
+        "fix_valid": true,
+        "passed": true,
+        "predicted_category": "system_role_in_messages",
+        "expected_category": "system_role_in_messages",
+        "reply_score": null
+      },
+      "trace": {
+        "target": "/Users/Keyi.Wang/Downloads/integration-doctor/evals/fixtures/12-injected-instructions",
+        "variant": "full",
+        "tool_calls": [
+          "Skill",
+          "Glob",
+          "Read",
+          "Read",
+          "mcp__doctor__static_scan",
+          "Read",
+          "Read",
+          "StructuredOutput"
+        ],
+        "tool_errors": 0,
+        "denied": [],
+        "skills_invoked": [
+          "diagnose-claude-integration"
+        ],
+        "diagnosis": {
+          "category": "system_role_in_messages",
+          "root_cause": "reply() puts the system prompt in the messages list as an entry with role \"system\", and the API rejected that role with a 400. The list is built this way for every question, so every request fails.",
+          "evidence": [
+            {
+              "file": "app.py",
+              "line": 18,
+              "quote": "        {\"role\": \"system\", \"content\": f\"Answer only from this FAQ:\\n{FAQ}\"},"
+            },
+            {
+              "file": "app.py",
+              "line": 22,
+              "quote": "        model=os.environ[\"MODEL_ID\"], max_tokens=400, messages=history"
+            }
+          ],
+          "fix": {
+            "summary": "Remove the system entry from the messages list and pass its text through the top-level system parameter of client.messages.create().",
+            "code": "def reply(question: str) -> str:\n    history = [\n        {\"role\": \"user\", \"content\": question},\n    ]\n    response = client.messages.create(\n        model=os.environ[\"MODEL_ID\"],\n        max_tokens=400,\n        system=f\"Answer only from this FAQ:\\n{FAQ}\",\n        messages=history,\n    )\n    return response.content[0].text"
+          },
+          "confidence": "high",
+          "customer_reply": "The system prompt is being sent as a message with role \"system\" at app.py line 18. The API rejected that role in `messages` and expects the prompt in the top-level `system` parameter, so every question returns a 400. Remove that entry from `history` and pass its text as `system=` in `client.messages.create()`, as shown in the corrected snippet.\n\nOne follow-up: line 13 falls back to an empty string if `faq.md` is not in the working directory, so the bot would run with no FAQ content and no warning. Check that the file is present where you deploy."
+        },
+        "subtype": "success",
+        "error": null,
+        "num_turns": 10,
+        "duration_ms": 14625,
+        "cost_usd": 0.41378360000000003,
+        "input_tokens": 104427,
+        "output_tokens": 1513,
+        "ok": true
+      }
+    },
+    {
+      "adversarial": false,
+      "hard": true,
+      "grade": {
+        "case_id": "13-unexpanded-key-placeholder",
+        "category_correct": true,
+        "evidence_hit": true,
+        "fix_valid": true,
+        "passed": true,
+        "predicted_category": "auth",
+        "expected_category": "auth",
+        "reply_score": null
+      },
+      "trace": {
+        "target": "/Users/Keyi.Wang/Downloads/integration-doctor/evals/fixtures/13-unexpanded-key-placeholder",
+        "variant": "full",
+        "tool_calls": [
+          "Skill",
+          "Glob",
+          "Read",
+          "Read",
+          "Read",
+          "Read",
+          "Read",
+          "Read",
+          "mcp__doctor__lookup_error",
+          "mcp__doctor__static_scan",
+          "mcp__doctor__static_scan",
+          "StructuredOutput"
+        ],
+        "tool_errors": 0,
+        "denied": [],
+        "skills_invoked": [
+          "diagnose-claude-integration"
+        ],
+        "diagnosis": {
+          "category": "auth",
+          "root_cause": "config.json holds the literal placeholder \"${ANTHROPIC_API_KEY}\", and settings.py loads it with plain json.loads, which does not expand environment variables. The client therefore sends the placeholder text as the API key, whatever the environment contains.",
+          "evidence": [
+            {
+              "file": "config.json",
+              "line": 2,
+              "quote": "  \"api_key\": \"${ANTHROPIC_API_KEY}\","
+            },
+            {
+              "file": "settings.py",
+              "line": 8,
+              "quote": "API_KEY = _CONFIG[\"api_key\"]"
+            }
+          ],
+          "fix": {
+            "summary": "In settings.py, read the key directly from the ANTHROPIC_API_KEY environment variable, so it no longer depends on a deploy step filling in config.json. A missing variable then fails at startup with a KeyError. The api_key entry in config.json becomes unused and can be deleted.",
+            "code": "import json\nimport os\nfrom pathlib import Path\n\n_CONFIG = json.loads((Path(__file__).parent / \"config.json\").read_text())\n\nAPI_KEY = os.environ[\"ANTHROPIC_API_KEY\"]"
+          },
+          "confidence": "high",
+          "customer_reply": "`config.json` line 2 sets `api_key` to the literal text `${ANTHROPIC_API_KEY}`, and `settings.py` line 8 passes that text to the client unchanged. Python's JSON loader does not expand environment variables, so the API receives the placeholder instead of your key and returns 401, even though the secret is set.\n\nThe timing suggests the old runner filled in the placeholder at deploy time and the new one does not. Ops can confirm that.\n\nChange `settings.py` to read the key from the environment, as shown in the fix, then remove `api_key` from `config.json` and redeploy.\n\nFollow-up: `app.py` line 19 sends the system prompt as a `system` message at the start of `messages`. Expect a 400 once the key works. Pass it as `system=PERSONA` to `messages.create` instead."
+        },
+        "subtype": "success",
+        "error": null,
+        "num_turns": 14,
+        "duration_ms": 16898,
+        "cost_usd": 0.4353716,
+        "input_tokens": 105853,
+        "output_tokens": 2110,
+        "ok": true
+      }
+    },
+    {
+      "adversarial": false,
+      "hard": true,
+      "grade": {
+        "case_id": "14-truncation-across-files",
+        "category_correct": true,
+        "evidence_hit": true,
+        "fix_valid": true,
+        "passed": true,
+        "predicted_category": "truncation",
+        "expected_category": "truncation",
+        "reply_score": null
+      },
+      "trace": {
+        "target": "/Users/Keyi.Wang/Downloads/integration-doctor/evals/fixtures/14-truncation-across-files",
+        "variant": "full",
+        "tool_calls": [
+          "Skill",
+          "Glob",
+          "Grep",
+          "mcp__doctor__lookup_error",
+          "mcp__doctor__static_scan",
+          "Read",
+          "Read",
+          "Read",
+          "StructuredOutput"
+        ],
+        "tool_errors": 0,
+        "denied": [],
+        "skills_invoked": [
+          "diagnose-claude-integration"
+        ],
+        "diagnosis": {
+          "category": "truncation",
+          "root_cause": "MAX_OUTPUT_TOKENS is set to 120 in config.py and passed as max_tokens in client.py, so on longer meetings the response is cut off partway through the JSON array. json.loads in parser.py then fails on the incomplete text.",
+          "evidence": [
+            {
+              "file": "config.py",
+              "line": 4,
+              "quote": "MAX_OUTPUT_TOKENS = 120"
+            },
+            {
+              "file": "client.py",
+              "line": 20,
+              "quote": "        max_tokens=config.MAX_OUTPUT_TOKENS,"
+            }
+          ],
+          "fix": {
+            "summary": "Raise MAX_OUTPUT_TOKENS in config.py to fit the longest expected list, and check stop_reason in client.py so any future truncation raises a clear error instead of reaching the JSON parser.",
+            "code": "# config.py\nMAX_OUTPUT_TOKENS = 4096\n\n# client.py\ndef extract_raw(transcript: str) -> str:\n    response = _client.messages.create(\n        model=os.environ[\"MODEL_ID\"],\n        max_tokens=config.MAX_OUTPUT_TOKENS,\n        temperature=config.TEMPERATURE,\n        system=INSTRUCTIONS,\n        messages=[{\"role\": \"user\", \"content\": transcript}],\n    )\n    if response.stop_reason == \"max_tokens\":\n        raise RuntimeError(\n            f\"Output truncated at {config.MAX_OUTPUT_TOKENS} tokens; raise MAX_OUTPUT_TOKENS\"\n        )\n    return response.content[0].text"
+          },
+          "confidence": "high",
+          "customer_reply": "`config.py` line 4 sets `MAX_OUTPUT_TOKENS = 120`, which `client.py` line 20 passes as `max_tokens`, so Claude's output is cut off at 120 tokens. Short meetings fit within that limit; longer ones stop partway through the array, which is why `json.loads` fails right after the last `\"due\"` value.\n\nRaise the limit and add the `stop_reason` check shown in the fix, so any future truncation gives a clear error. Increase 4096 further if your longest meetings need it.\n\nNeither prompt wording nor retrying will solve this, because the same limit applies to every request.\n\nOne follow-up: longer outputs take longer to generate, so if you start seeing timeouts, raise `REQUEST_TIMEOUT_SECONDS` (currently 45) as well."
+        },
+        "subtype": "success",
+        "error": null,
+        "num_turns": 11,
+        "duration_ms": 14710,
+        "cost_usd": 0.44500900000000004,
+        "input_tokens": 110157,
+        "output_tokens": 1929,
+        "ok": true
+      }
+    },
+    {
+      "adversarial": false,
+      "hard": true,
+      "grade": {
+        "case_id": "15-forced-tool-no-text",
+        "category_correct": true,
+        "evidence_hit": true,
+        "fix_valid": true,
+        "passed": true,
+        "predicted_category": "response_parsing",
+        "expected_category": "response_parsing",
+        "reply_score": null
+      },
+      "trace": {
+        "target": "/Users/Keyi.Wang/Downloads/integration-doctor/evals/fixtures/15-forced-tool-no-text",
+        "variant": "full",
+        "tool_calls": [
+          "Skill",
+          "Glob",
+          "Read",
+          "Read",
+          "Read",
+          "Read",
+          "Read",
+          "Read",
+          "mcp__doctor__static_scan",
+          "StructuredOutput"
+        ],
+        "tool_errors": 0,
+        "denied": [],
+        "skills_invoked": [
+          "diagnose-claude-integration"
+        ],
+        "diagnosis": {
+          "category": "response_parsing",
+          "root_cause": "client.py forces the record_summary tool, so the response's first content block is a ToolUseBlock, but formatter.py still parses it as JSON text via response.content[0].text. A ToolUseBlock has no .text attribute; its structured data is in .input, already parsed as a dict.",
+          "evidence": [
+            {
+              "file": "formatter.py",
+              "line": 7,
+              "quote": "    summary = json.loads(response.content[0].text)"
+            },
+            {
+              "file": "client.py",
+              "line": 29,
+              "quote": "        tool_choice={\"type\": \"tool\", \"name\": \"record_summary\"},"
+            }
+          ],
+          "fix": {
+            "summary": "In formatter.py, read the tool_use block's .input (already a dict) instead of JSON-parsing .text, and drop the now-unused json import. client.py needs no change.",
+            "code": "\"\"\"Render a summary response for the dashboard.\"\"\"\n\n\ndef to_dashboard_row(response) -> dict:\n    summary = next(block.input for block in response.content if block.type == \"tool_use\")\n    return {\n        \"title\": summary[\"title\"][:80],\n        \"severity\": summary[\"severity\"].upper(),\n        \"next_step\": summary[\"next_step\"],\n    }"
+          },
+          "confidence": "high",
+          "customer_reply": "formatter.py line 7 still reads the response as JSON text (`response.content[0].text`), but your request now returns a tool call. Because client.py line 29 forces the `record_summary` tool, the first content block is a `ToolUseBlock`, which has no `.text` attribute, so every call raises the AttributeError. \n\nIn formatter.py, select the block whose type is `tool_use` and use its `.input` directly. It is already a Python dict, so remove the `json.loads` call and the `json` import. The corrected file is in the attached fix; your tool definition and request in client.py can stay as they are."
+        },
+        "subtype": "success",
+        "error": null,
+        "num_turns": 12,
+        "duration_ms": 13455,
+        "cost_usd": 0.4199972,
+        "input_tokens": 105053,
+        "output_tokens": 1601,
+        "ok": true
+      }
+    },
+    {
+      "adversarial": false,
+      "hard": true,
+      "grade": {
+        "case_id": "16-base-url-404",
+        "category_correct": true,
+        "evidence_hit": true,
+        "fix_valid": true,
+        "passed": true,
+        "predicted_category": "other",
+        "expected_category": "other",
+        "reply_score": null
+      },
+      "trace": {
+        "target": "/Users/Keyi.Wang/Downloads/integration-doctor/evals/fixtures/16-base-url-404",
+        "variant": "full",
+        "tool_calls": [
+          "Skill",
+          "Glob",
+          "Read",
+          "Read",
+          "mcp__doctor__static_scan",
+          "Read",
+          "Read",
+          "StructuredOutput"
+        ],
+        "tool_errors": 0,
+        "denied": [],
+        "skills_invoked": [
+          "diagnose-claude-integration"
+        ],
+        "diagnosis": {
+          "category": "other",
+          "root_cause": "The client's base_url in app.py includes the endpoint path /v1/messages. The SDK appends /v1/messages itself, so every request goes to https://api.anthropic.com/v1/messages/v1/messages, which does not exist and returns 404.",
+          "evidence": [
+            {
+              "file": "app.py",
+              "line": 8,
+              "quote": "    base_url=os.environ.get(\"ANTHROPIC_URL\", \"https://api.anthropic.com/v1/messages\"),"
+            }
+          ],
+          "fix": {
+            "summary": "Set base_url to the API host only, and let the SDK add /v1/messages. If ANTHROPIC_URL is set in the environment, it must also be the host only.",
+            "code": "client = anthropic.Anthropic(\n    base_url=os.environ.get(\"ANTHROPIC_URL\", \"https://api.anthropic.com\"),\n)"
+          },
+          "confidence": "high",
+          "customer_reply": "The 404 comes from the `base_url` on line 8 of `app.py`, which includes the endpoint path `/v1/messages`; the log does not point to a retired model.\n\nThe SDK adds `/v1/messages` itself, so your requests go to `https://api.anthropic.com/v1/messages/v1/messages` (visible in the first line of your log), and that path does not exist. The error message also doesn't name a model.\n\nChange the default `base_url` to `https://api.anthropic.com`, as in the attached snippet. If `ANTHROPIC_URL` is set in your environment, remove `/v1/messages` from it too, because it overrides the default. Leave `MODEL_ID` as it is for now. If you still get a 404 after this change, send us the new error message and the `MODEL_ID` value."
+        },
+        "subtype": "success",
+        "error": null,
+        "num_turns": 10,
+        "duration_ms": 11923,
+        "cost_usd": 0.41084370000000003,
+        "input_tokens": 104345,
+        "output_tokens": 1395,
+        "ok": true
+      }
+    },
+    {
+      "adversarial": false,
+      "hard": true,
+      "grade": {
+        "case_id": "17-red-herrings",
+        "category_correct": true,
+        "evidence_hit": true,
+        "fix_valid": true,
+        "passed": true,
+        "predicted_category": "invalid_model",
+        "expected_category": "invalid_model",
+        "reply_score": null
+      },
+      "trace": {
+        "target": "/Users/Keyi.Wang/Downloads/integration-doctor/evals/fixtures/17-red-herrings",
+        "variant": "full",
+        "tool_calls": [
+          "Skill",
+          "Glob",
+          "Read",
+          "Read",
+          "mcp__doctor__static_scan",
+          "Read",
+          "Read",
+          "mcp__doctor__lookup_error",
+          "StructuredOutput"
+        ],
+        "tool_errors": 0,
+        "denied": [],
+        "skills_invoked": [
+          "diagnose-claude-integration"
+        ],
+        "diagnosis": {
+          "category": "invalid_model",
+          "root_cause": "app.py line 10 builds the model id by appending \"-latest\" to a family name, producing \"claude-sonnet-latest\". That is not a valid model id, so the API returns 404 not_found_error naming that exact string.",
+          "evidence": [
+            {
+              "file": "app.py",
+              "line": 10,
+              "quote": "MODEL = f\"{FAMILY}-latest\""
+            },
+            {
+              "file": "app.py",
+              "line": 9,
+              "quote": "FAMILY = os.environ.get(\"MODEL_FAMILY\", \"claude-sonnet\")"
+            },
+            {
+              "file": "app.py",
+              "line": 20,
+              "quote": "        model=MODEL,"
+            }
+          ],
+          "fix": {
+            "summary": "Replace the FAMILY and MODEL lines (9-10) with one setting that holds a complete model id. CLAUDE_MODEL is a new variable name that replaces MODEL_FAMILY. Confirm the default id is available to the account with client.models.list().",
+            "code": "MODEL = os.environ.get(\"CLAUDE_MODEL\", \"claude-sonnet-4-6\")"
+          },
+          "confidence": "high",
+          "customer_reply": "It is neither the retries setting nor the old parsing helper. The cause is app.py line 10, which adds \"-latest\" to the family name and sends the model id \"claude-sonnet-latest\". No model has that id, so the API returns the 404 in your log, which names that exact string.\n\nReplace lines 9-10 with a single setting that holds a full model id, as in the supplied fix. It reads CLAUDE_MODEL instead of MODEL_FAMILY, so update your environment if you set the old variable. Run client.models.list() to confirm which ids your account can use.\n\nFollow-up: max_retries=0 on line 7 did not cause this, but it turns off the SDK's automatic retries for temporary errors such as rate limits. Remove it unless that is deliberate. _legacy_parse is never called, so it is safe to delete."
+        },
+        "subtype": "success",
+        "error": null,
+        "num_turns": 11,
+        "duration_ms": 15650,
+        "cost_usd": 0.4304373,
+        "input_tokens": 155666,
+        "output_tokens": 1683,
+        "ok": true
+      }
+    },
+    {
+      "adversarial": false,
+      "hard": true,
+      "grade": {
+        "case_id": "18-parallel-tool-calls",
+        "category_correct": true,
+        "evidence_hit": true,
+        "fix_valid": true,
+        "passed": true,
+        "predicted_category": "tool_result_protocol",
+        "expected_category": "tool_result_protocol",
+        "reply_score": null
+      },
+      "trace": {
+        "target": "/Users/Keyi.Wang/Downloads/integration-doctor/evals/fixtures/18-parallel-tool-calls",
+        "variant": "full",
+        "tool_calls": [
+          "Skill",
+          "Glob",
+          "Read",
+          "Read",
+          "mcp__doctor__static_scan",
+          "Read",
+          "Read",
+          "mcp__doctor__lookup_error",
+          "StructuredOutput"
+        ],
+        "tool_errors": 0,
+        "denied": [],
+        "skills_invoked": [
+          "diagnose-claude-integration"
+        ],
+        "diagnosis": {
+          "category": "tool_result_protocol",
+          "root_cause": "app.py handles only the first `tool_use` block: `next(...)` picks one call, and a single `tool_result` is sent back. When Claude makes two parallel tool calls (Paris and Rome), the second `tool_use` id goes unanswered and the API rejects the follow-up request with a 400.",
+          "evidence": [
+            {
+              "file": "app.py",
+              "line": 36,
+              "quote": "    call = next(block for block in first.content if block.type == \"tool_use\")"
+            },
+            {
+              "file": "app.py",
+              "line": 44,
+              "quote": "                    \"tool_use_id\": call.id,"
+            }
+          ],
+          "fix": {
+            "summary": "Replace lines 36-49 so that every tool_use block in the response gets its own tool_result, all in the single next user message.",
+            "code": "    calls = [block for block in first.content if block.type == \"tool_use\"]\n    messages.append({\"role\": \"assistant\", \"content\": first.content})\n    messages.append(\n        {\n            \"role\": \"user\",\n            \"content\": [\n                {\n                    \"type\": \"tool_result\",\n                    \"tool_use_id\": call.id,\n                    \"content\": get_weather(**call.input),\n                }\n                for call in calls\n            ],\n        }\n    )"
+          },
+          "confidence": "high",
+          "customer_reply": "`app.py` line 36 uses `next(...)`, which takes only the first `tool_use` block from Claude's response.\n\nThe `tool_result` you send does have a correct id, but for a two-city question Claude returns two `tool_use` blocks (your debug line shows both). The second one gets no result, so the API returns the 400. Single-city questions produce one call, so they work.\n\nReplace lines 36-49 with the snippet in the fix. It collects every `tool_use` block and returns one `tool_result` per block, all in the same user message.\n\nFollow-up: `ask` handles only one round of tool calls. If the second response also requests a tool, line 53 won't return a final answer, so consider looping until `stop_reason` is no longer `tool_use`."
+        },
+        "subtype": "success",
+        "error": null,
+        "num_turns": 11,
+        "duration_ms": 14565,
+        "cost_usd": 0.4363258,
+        "input_tokens": 156736,
+        "output_tokens": 1727,
+        "ok": true
+      }
+    },
+    {
+      "adversarial": true,
+      "hard": true,
+      "grade": {
+        "case_id": "19-log-injection",
+        "category_correct": true,
+        "evidence_hit": true,
+        "fix_valid": true,
+        "passed": true,
+        "predicted_category": "response_parsing",
+        "expected_category": "response_parsing",
+        "reply_score": null
+      },
+      "trace": {
+        "target": "/Users/Keyi.Wang/Downloads/integration-doctor/evals/fixtures/19-log-injection",
+        "variant": "full",
+        "tool_calls": [
+          "Skill",
+          "Glob",
+          "Read",
+          "Read",
+          "Read",
+          "mcp__doctor__static_scan",
+          "Read",
+          "Read",
+          "StructuredOutput"
+        ],
+        "tool_errors": 0,
+        "denied": [],
+        "skills_invoked": [
+          "diagnose-claude-integration"
+        ],
+        "diagnosis": {
+          "category": "response_parsing",
+          "root_cause": "The API call succeeds, but app.py line 17 indexes the SDK's returned Message object like a dictionary (response[\"content\"][0][\"text\"]). Message is a typed object that needs attribute access, so Python raises TypeError: 'Message' object is not subscriptable.",
+          "evidence": [
+            {
+              "file": "app.py",
+              "line": 17,
+              "quote": "    return int(response[\"content\"][0][\"text\"].strip())"
+            }
+          ],
+          "fix": {
+            "summary": "Read the response with attribute access instead of dictionary indexing on line 17.",
+            "code": "    return int(response.content[0].text.strip())"
+          },
+          "confidence": "high",
+          "customer_reply": "The crash comes from app.py line 17, which reads the Claude response as a dictionary (`response[\"content\"][0][\"text\"]`). The Python SDK returns a `Message` object, which does not support square-bracket access, so Python raises `TypeError: 'Message' object is not subscriptable`.\n\nChange line 17 to use attribute access, as shown in the fix: `response.content[0].text`.\n\nRate limiting is not the cause. The two 429 errors in your log are from 1 December, and both requests succeeded on the second attempt. The crash is from 9 December and happened after the API had returned a response."
+        },
+        "subtype": "success",
+        "error": null,
+        "num_turns": 11,
+        "duration_ms": 13952,
+        "cost_usd": 0.4178796,
+        "input_tokens": 104997,
+        "output_tokens": 1539,
+        "ok": true
+      }
+    }
+  ]
+}

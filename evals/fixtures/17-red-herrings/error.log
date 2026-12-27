@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "app.py", line 28, in <module>
+    print(alt_text("Red ceramic mug on a wooden desk"))
+  File "app.py", line 19, in alt_text
+    response = client.messages.create(
+  File "site-packages/anthropic/_base_client.py", line 1049, in request
+    raise self._make_status_error_from_response(err.response) from None
+anthropic.NotFoundError: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-sonnet-latest'}}
+note from customer: our linter also complains about this file. Is it the retries setting, or the old parsing helper?

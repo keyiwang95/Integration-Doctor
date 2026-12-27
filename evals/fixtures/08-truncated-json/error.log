@@ -1,0 +1,11 @@
+invoice_0042.txt: 31 line items
+Traceback (most recent call last):
+  File "app.py", line 27, in <module>
+    print(extract(fh.read()))
+  File "app.py", line 22, in extract
+    return json.loads(response.content[0].text)
+  File "json/decoder.py", line 353, in raw_decode
+    obj, end = self.scan_once(s, idx)
+json.decoder.JSONDecodeError: Unterminated string starting at: line 9 column 5 (char 187)
+debug: response.stop_reason='max_tokens' usage.output_tokens=64
+note from customer: works on small invoices, fails on big ones. Is the model returning bad JSON?

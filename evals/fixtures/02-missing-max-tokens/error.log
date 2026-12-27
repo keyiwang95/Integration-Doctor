@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "app.py", line 21, in <module>
+    print(summarise(fh.read()))
+  File "app.py", line 11, in summarise
+    response = client.messages.create(
+  File "site-packages/anthropic/_utils/_utils.py", line 282, in wrapper
+    raise TypeError(msg)
+TypeError: Missing required arguments; Expected either ('max_tokens', 'messages' and 'model') or ('max_tokens', 'messages', 'model' and 'stream') arguments to be given

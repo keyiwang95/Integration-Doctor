@@ -1,0 +1,13 @@
+2026-10-18T09:12:41Z started backfill n=20000
+2026-10-18T09:12:43Z 311 ok
+Traceback (most recent call last):
+  File "app.py", line 27, in <module>
+    print(len(backfill(fh.read().splitlines())))
+  File "app.py", line 22, in backfill
+    return list(pool.map(classify, reviews))
+  File "app.py", line 12, in classify
+    response = client.messages.create(
+  File "site-packages/anthropic/_base_client.py", line 1049, in request
+    raise self._make_status_error_from_response(err.response) from None
+anthropic.RateLimitError: Error code: 429 - {'type': 'error', 'error': {'type': 'rate_limit_error', 'message': "This request would exceed your organization's rate limit of requests per minute."}}
+response headers: retry-after: 17
